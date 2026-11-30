@@ -103,7 +103,7 @@ function initScene(d) {
     uGlint: { value: -9 }, uShine: { value: 99 }, uHead: { value: new THREE.Vector2() },
     uLight: { value: new THREE.Vector3(-1.4, 1.2, 1.6) },
     uRingCenter: { value: TARGET.clone() }, uRingRadius: { value: 1 },
-    uNeck: { value: new THREE.Vector3(-0.152, 0.629, 0.25) },
+    uNeck: { value: new THREE.Vector3(-0.334, 0.011, 0.3) },
     uInk: { value: hexV(0xc9d4b8) }, uBlue: { value: hexV(0x7fa8a3) }, uCream: { value: hexV(0xf0e5c8) },
   };
   bust = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: bustU, vertexShader: bustVert, fragmentShader: bustFrag, ...common }));

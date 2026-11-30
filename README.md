@@ -10,7 +10,7 @@ A full-screen WebGL (three.js 0.170) portrait of Yuzo the cat, drawn from 66,000
 - `src/dots.js`: reads `assets/dots.bin`
 - `src/shaders.js`: GLSL for Yuzo, the cursor light and the dust
 - `assets/dots.bin`: the 66,000 dots (position, normal, fur relief, edge thinness, photo tone, head weight, part)
-- `tools/build_dots.py`: makes `assets/dots.bin` from a photo (outline traced by hand and refined with GrabCut, puffy relief from the outline, dots placed like a stipple)
+- `tools/build_dots.py`: makes `assets/dots.bin` from a photo (outline traced by hand for the sitting photo and refined with GrabCut, puffy body with a rounded head, dots placed like a stipple)
 
 ## Rebuild the dots from the photo
 
