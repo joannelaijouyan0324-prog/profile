@@ -4,8 +4,8 @@ import { bustVert, bustFrag, lightVert, lightFrag, dustVert, dustFrag, proxyVert
 
 const DOTS_URL = '/assets/dots.bin';
 const PROXY_URL = '/assets/proxy.bin';
-const NECK = new THREE.Vector3(-0.248, 0.028, 0.222);
-const BODY_PIVOT = new THREE.Vector3(0, -0.914, -0.161);
+const NECK = new THREE.Vector3(-0.342, 0.029, 0.204);
+const BODY_PIVOT = new THREE.Vector3(0, -0.92, 0);
 const RING_DOTS = 96;
 const RING_R = 92;
 const TAN15 = Math.tan(Math.PI / 12);
@@ -48,7 +48,7 @@ function setProgress(p) {
 }
 
 /* ---------- Download with true progress (both files together) ---------- */
-const FALLBACK_BYTES = 924004 + 286556;
+const FALLBACK_BYTES = 924004 + 389294;
 async function downloadAll(urls) {
   const res = await Promise.all(urls.map(u => fetch(u)));
   for (const r of res) if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + r.url);
