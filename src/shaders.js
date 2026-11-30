@@ -2,7 +2,7 @@
 export const bustVert = /* glsl */`
 uniform float uTime, uAssemble, uSize, uGlint, uShine, uRingRadius;
 uniform vec2 uHead;
-uniform vec3 uLight, uRingCenter, uNeck, uBodyPivot;
+uniform vec3 uLight, uRingCenter, uNeck;
 attribute float aRand;
 attribute vec2 aShade;
 attribute float aTone;
@@ -15,14 +15,12 @@ mat3 rotX(float a){ float c = cos(a), s = sin(a); return mat3(1.,0.,0., 0.,c,s, 
 
 void main(){
   // 1. Head turn
-  // His body turns a little toward the light, his head turns further.
+  // The head turns fully, the body follows a little.
   float head = aHeadW;
-  mat3 Rb = rotY(uHead.x * 0.4);
-  vec3 p1 = Rb * (position - uBodyPivot) + uBodyPivot;
-  vec3 neck1 = Rb * (uNeck - uBodyPivot) + uBodyPivot;
-  mat3 Rh = rotY(uHead.x * 0.6 * head) * rotX(uHead.y * head);
-  vec3 home = Rh * (p1 - neck1) + neck1;
-  vec3 nrm = normalize(Rh * Rb * normal);
+  mat3 R = rotY(uHead.x * (0.15 + 0.85 * head)) * rotX(uHead.y * (0.15 + 0.85 * head));
+  vec3 pivot = uNeck;
+  vec3 home = R * (position - pivot) + pivot;
+  vec3 nrm = normalize(R * normal);
 
   // 2. Breathing
   vec3 homeB = home + nrm * sin(uTime * 1.4 + aRand * 60.) * 0.006;
@@ -128,23 +126,3 @@ void main(){
   float a = exp(-16. * r * r);
   gl_FragColor = vec4(uInk * vB * a, 1.);
 }`;
-
-export const proxyVert = /* glsl */`
-uniform vec2 uHead;
-uniform vec3 uNeck, uBodyPivot;
-uniform float uOn;
-attribute float aHeadW;
-mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
-mat3 rotX(float a){ float c = cos(a), s = sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
-void main(){
-  mat3 Rb = rotY(uHead.x * 0.4);
-  vec3 p1 = Rb * (position - uBodyPivot) + uBodyPivot;
-  vec3 neck1 = Rb * (uNeck - uBodyPivot) + uBodyPivot;
-  mat3 Rh = rotY(uHead.x * 0.6 * aHeadW) * rotX(uHead.y * aHeadW);
-  vec3 home = Rh * (p1 - neck1) + neck1;
-  vec3 p = mix(uBodyPivot, home, uOn);
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
-}`;
-
-export const proxyFrag = /* glsl */`
-void main(){ gl_FragColor = vec4(0.); }`;
