@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yuzo</title>
-<meta name="description" content="A point cloud portrait of Yuzo the cat, built from 66,000 dots. Move the light.">
+<meta name="description" content="Yuzo the cat, drawn in 66,000 dots, and his videos. Move the light, then scroll.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,8 +18,9 @@
 }
 </script>
 </head>
-<body>
-<main class="page" data-phase="loading">
+<body id="top">
+<main>
+<section class="page" data-phase="loading">
   <div class="stage" aria-hidden="true"></div>
 
   <div class="loader" role="progressbar" aria-label="Loading the dots" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -31,9 +32,50 @@
   <a class="logo" href="./">Yuzo.</a>
   <h1 class="name">Yuzo</h1>
   <p class="tagline">Professional floor napper</p>
-  <p class="hint">Move the light</p>
+  <p class="hint">Move the light · scroll for videos</p>
+</section>
+
+<section class="work" aria-labelledby="work-title">
+  <canvas class="walker" aria-hidden="true"></canvas>
+
+  <div class="work__head">
+    <h2 id="work-title">Videos</h2>
+    <p>Placeholders for now. Real clips of Yuzo are on the way.</p>
+  </div>
+
+  <!-- To use a real clip: put the file in /videos and set data-video, e.g. data-video="/videos/nap.mp4" -->
+  <ol class="reels">
+    <li class="reel" data-video="" style="--h: 95">
+      <div class="reel__screen"><span class="reel__tag">Placeholder</span><span class="reel__play" aria-hidden="true"></span><span class="reel__time">00:00</span><span class="reel__bar"></span></div>
+      <p class="reel__title">Video 01</p>
+    </li>
+    <li class="reel" data-video="" style="--h: 160">
+      <div class="reel__screen"><span class="reel__tag">Placeholder</span><span class="reel__play" aria-hidden="true"></span><span class="reel__time">00:00</span><span class="reel__bar"></span></div>
+      <p class="reel__title">Video 02</p>
+    </li>
+    <li class="reel" data-video="" style="--h: 40">
+      <div class="reel__screen"><span class="reel__tag">Placeholder</span><span class="reel__play" aria-hidden="true"></span><span class="reel__time">00:00</span><span class="reel__bar"></span></div>
+      <p class="reel__title">Video 03</p>
+    </li>
+    <li class="reel" data-video="" style="--h: 120">
+      <div class="reel__screen"><span class="reel__tag">Placeholder</span><span class="reel__play" aria-hidden="true"></span><span class="reel__time">00:00</span><span class="reel__bar"></span></div>
+      <p class="reel__title">Video 04</p>
+    </li>
+    <li class="reel" data-video="" style="--h: 70">
+      <div class="reel__screen"><span class="reel__tag">Placeholder</span><span class="reel__play" aria-hidden="true"></span><span class="reel__time">00:00</span><span class="reel__bar"></span></div>
+      <p class="reel__title">Video 05</p>
+    </li>
+    <li class="reel" data-video="" style="--h: 185">
+      <div class="reel__screen"><span class="reel__tag">Placeholder</span><span class="reel__play" aria-hidden="true"></span><span class="reel__time">00:00</span><span class="reel__bar"></span></div>
+      <p class="reel__title">Video 06</p>
+    </li>
+  </ol>
+
+  <footer class="work__end"><a href="#top">Yuzo.</a></footer>
+</section>
 </main>
 
 <script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/walk.js"></script>
 </body>
 </html>

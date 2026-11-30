@@ -178,8 +178,12 @@ const headTarget = new THREE.Vector2();
 const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
 let t0 = 0, last = 0, ready = false;
 
+let heroVisible = true;
+new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }).observe(page);
+
 function frame(now) {
   requestAnimationFrame(frame);
+  if (!heroVisible) { last = now; return; }
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   const t = (now - t0) / 1000;
