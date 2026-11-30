@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { parseDots } from './dots.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { buildDots, TOTAL } from './dots.js';
 import { bustVert, bustFrag, lightVert, lightFrag, dustVert, dustFrag } from './shaders.js';
 
-const DOTS_URL = '/assets/dots.bin';
+const GLB_URL = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261115_071021_742152ba-5554-4270-9dc5-286bcff36a1a.glb';
 const RING_DOTS = 96;
 const RING_R = 92;
 const TAN15 = Math.tan(Math.PI / 12);
@@ -62,7 +63,7 @@ async function download(url) {
     if (done) break;
     chunks.push(value);
     received += value.length;
-    const p = len ? received / len : Math.min(0.95, received / 924004);
+    const p = len ? received / len : Math.min(0.95, received / 1.5e6);
     setProgress(Math.min(0.99, p));
   }
   const out = new Uint8Array(received);
@@ -95,15 +96,12 @@ function initScene(d) {
   g.setAttribute('normal', new THREE.BufferAttribute(d.mn, 3));
   g.setAttribute('aRand', new THREE.BufferAttribute(d.rand, 1));
   g.setAttribute('aShade', new THREE.BufferAttribute(d.shade, 2));
-  g.setAttribute('aTone', new THREE.BufferAttribute(d.tone, 1));
-  g.setAttribute('aHeadW', new THREE.BufferAttribute(d.head, 1));
   g.setAttribute('aPart', new THREE.BufferAttribute(d.part, 1));
   bustU = {
     uTime: { value: 0 }, uAssemble: { value: reduced ? 1 : 0 }, uSize: { value: 26 * dpr },
     uGlint: { value: -9 }, uShine: { value: 99 }, uHead: { value: new THREE.Vector2() },
     uLight: { value: new THREE.Vector3(-1.4, 1.2, 1.6) },
     uRingCenter: { value: TARGET.clone() }, uRingRadius: { value: 1 },
-    uNeck: { value: new THREE.Vector3(-0.334, 0.011, 0.3) },
     uInk: { value: hexV(0xc9d4b8) }, uBlue: { value: hexV(0x7fa8a3) }, uCream: { value: hexV(0xf0e5c8) },
   };
   bust = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: bustU, vertexShader: bustVert, fragmentShader: bustFrag, ...common }));
@@ -247,8 +245,9 @@ function frame(now) {
 (async () => {
   try {
     setProgress(0);
-    const buf = await download(DOTS_URL);
-    const dots = parseDots(buf);
+    const buf = await download(GLB_URL);
+    const gltf = await new GLTFLoader().parseAsync(buf, '');
+    const dots = buildDots(gltf);
     setProgress(1);
     if (!reduced) await new Promise(r => setTimeout(r, 380));
     initScene(dots);

@@ -2,11 +2,9 @@
 export const bustVert = /* glsl */`
 uniform float uTime, uAssemble, uSize, uGlint, uShine, uRingRadius;
 uniform vec2 uHead;
-uniform vec3 uLight, uRingCenter, uNeck;
+uniform vec3 uLight, uRingCenter;
 attribute float aRand;
 attribute vec2 aShade;
-attribute float aTone;
-attribute float aHeadW;
 attribute float aPart;
 varying float vB, vA, vShine, vGlint, vLens;
 
@@ -15,10 +13,9 @@ mat3 rotX(float a){ float c = cos(a), s = sin(a); return mat3(1.,0.,0., 0.,c,s, 
 
 void main(){
   // 1. Head turn
-  // The head turns fully, the body follows a little.
-  float head = aHeadW;
-  mat3 R = rotY(uHead.x * (0.15 + 0.85 * head)) * rotX(uHead.y * (0.15 + 0.85 * head));
-  vec3 pivot = uNeck;
+  float head = smoothstep(-1.3, -0.6, position.y);
+  mat3 R = rotY(uHead.x * (0.25 + 0.75 * head)) * rotX(uHead.y * head);
+  vec3 pivot = vec3(0., -1., 0.);
   vec3 home = R * (position - pivot) + pivot;
   vec3 nrm = normalize(R * normal);
 
@@ -51,13 +48,17 @@ void main(){
   b *= ridge > 0. ? 1. + ridge * 0.7 : 1. + ridge * 0.5;
   b += aShade.y * (0.26 + key * 0.3);
 
-  // 7. Photo tone (dark tail, eyes, nose) and per-dot variation
-  b *= 0.2 + 0.8 * pow(aTone, 1.5);
+  // 7. Parts
+  float isLeaf = step(1.5, aPart) * (1. - step(2.5, aPart));
+  float isVisor = step(2.5, aPart);
+  float isLens = step(3.5, aPart);
+  b *= mix(1., 0.9, isLeaf);
+  b *= mix(1., 0.78, isVisor);
+  b *= mix(1., 0.7, isLens);
   b *= 0.7 + r2 * 0.5;
-  float isLens = 0.;
 
-  // 8. Glint (head only, on home x)
-  float glint = (1. - smoothstep(0., 0.09, abs(position.x - uGlint))) * step(1.5, aPart) * (1. - step(2.5, aPart));
+  // 8. Glint (leaf + visor only, on home x)
+  float glint = (1. - smoothstep(0., 0.09, abs(position.x - uGlint))) * step(1.5, aPart);
   b += glint * 1.2;
 
   // 9. Shine (on turned home position)
