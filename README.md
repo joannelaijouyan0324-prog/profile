@@ -1,16 +1,25 @@
-# Noa Ellsworth — a botanist made of 66,000 dots
+# Yuzo, in 66,000 dots
 
-A full-screen WebGL (three.js 0.170) portfolio hero: a point-cloud bust that assembles from a loading ring, follows a cursor light, and glints.
+A full-screen WebGL (three.js 0.170) portrait of Yuzo the cat, drawn from 66,000 soft glowing dots. The dots gather from a loading ring, a cursor light brightens whatever it's near, his head turns gently toward it, and dust drifts through the room.
 
 ## Files
 
-- `index.html` — markup, import map, font preconnects
-- `styles.css` — layout, loader ring, type, grain overlay, mobile and reduced-motion rules
-- `src/main.js` — loader, download progress, scene, camera, timeline and pointer
-- `src/dots.js` — samples the GLB into 66,000 dots (voxel thinning, leaf sprig, fitted visor, depth values)
-- `src/shaders.js` — GLSL for the bust, cursor light and dust
+- `index.html`: markup, import map, font preconnects
+- `styles.css`: layout, loader ring, type, grain overlay, mobile and reduced-motion rules
+- `src/main.js`: loader with real download progress, scene, camera, timeline, pointer
+- `src/dots.js`: reads `assets/dots.bin`
+- `src/shaders.js`: GLSL for Yuzo, the cursor light and the dust
+- `assets/dots.bin`: the 66,000 dots (position, normal, fur relief, edge thinness, photo tone, head weight, part)
+- `tools/build_dots.py`: makes `assets/dots.bin` from a photo (outline traced by hand and refined with GrabCut, puffy relief from the outline, dots placed like a stipple)
 
-No build step. three.js, the model and the fonts load from their CDNs.
+## Rebuild the dots from the photo
+
+```
+pip install numpy opencv-python scipy
+python3 tools/build_dots.py path/to/yuzo.png assets/dots.bin
+```
+
+The outline polygon in the script is traced for the original photo; a different photo needs a new outline.
 
 ## Run locally
 
@@ -20,4 +29,4 @@ npx serve .
 
 ## Deploy
 
-Import the repo in Vercel, choose the "Other" framework preset, and leave the build command and output directory empty.
+Vercel, "Other" preset, no build command, no output directory.

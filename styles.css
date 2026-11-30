@@ -20,10 +20,7 @@
   --color-dots: #c9d4b8;
   --color-tech: #7fa8a3;
   --color-muted: #7f8a6a;
-  --color-surface: #fff;
-  --color-ink: #111;
-  --color-line: #1111111a;
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -180,27 +177,6 @@ body {
   translate: -50% 0;
 }
 
-/* Pill */
-.pill {
-  position: fixed;
-  bottom: 20px;
-  left: 20px;
-  z-index: 7;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  padding: 8px 12px;
-  border-radius: 6px;
-  text-decoration: none;
-  box-shadow: 0 0 0 1px var(--color-line), 0 10px 24px -12px #0006;
-  animation: pill-in 0.6s var(--ease-out) 4s both;
-}
-@keyframes pill-in {
-  0% { opacity: 0; transform: translateY(8px); }
-}
-
 /* Mobile */
 @media (max-width: 700px) {
   .name, .tagline {
@@ -212,18 +188,8 @@ body {
   .page[data-phase="ready"] .tagline { translate: 0 0; }
   .hint { bottom: 60px; }
 }
-@media (max-width: 600px) {
-  .pill {
-    padding: 6px 9px;
-    font-size: 11px;
-    bottom: 12px;
-    left: auto;
-    right: 12px;
-  }
-}
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .loader, .logo, .name, .tagline, .hint { transition: none; }
-  .pill { animation: none; }
 }
