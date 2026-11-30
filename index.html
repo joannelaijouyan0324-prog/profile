@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noa Ellsworth</title>
+<meta name="description" content="A point cloud portrait of a botanist, built from 66,000 dots. Move the light.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<main class="page" data-phase="loading">
+  <div class="stage" aria-hidden="true"></div>
+
+  <div class="loader" role="progressbar" aria-label="Loading the dots" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <svg class="loader__ring" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+    <span class="loader__count">000</span>
+    <span class="loader__label">66,000 dots</span>
+  </div>
+
+  <a class="logo" href="./">Noa.</a>
+  <h1 class="name">Noa Ellsworth</h1>
+  <p class="tagline">Grows quiet things with AI</p>
+  <p class="hint">Move the light</p>
+  <a class="pill" href="#">How this page was made →</a>
+</main>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
