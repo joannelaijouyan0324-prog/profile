@@ -32,3 +32,18 @@ export function parseDots(buf) {
   }
   return { count: N, wp, mn, shade, tone, head, part, rand, minX, maxX };
 }
+
+// Reads assets/proxy.bin: a coarse copy of his body, shrunk just inside the dots.
+// Layout: uint32 nv | uint32 nf | int16 vert*1000 (nv*3) | uint8 head*255 (nv) | uint16 index (nf*3)
+export function parseProxy(buf) {
+  const dv = new DataView(buf);
+  const nv = dv.getUint32(0, true), nf = dv.getUint32(4, true);
+  let o = 8;
+  const v16 = new Int16Array(buf, o, nv * 3); o += nv * 6;
+  const h8 = new Uint8Array(buf, o, nv); o += nv;
+  const idx = new Uint16Array(buf.slice(o, o + nf * 6));
+  const pos = new Float32Array(nv * 3), head = new Float32Array(nv);
+  for (let i = 0; i < nv * 3; i++) pos[i] = v16[i] / 1000;
+  for (let i = 0; i < nv; i++) head[i] = h8[i] / 255;
+  return { pos, head, index: idx };
+}

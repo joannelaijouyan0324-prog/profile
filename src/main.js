@@ -1,8 +1,11 @@
 import * as THREE from 'three';
-import { parseDots } from './dots.js';
-import { bustVert, bustFrag, lightVert, lightFrag, dustVert, dustFrag } from './shaders.js';
+import { parseDots, parseProxy } from './dots.js';
+import { bustVert, bustFrag, lightVert, lightFrag, dustVert, dustFrag, proxyVert, proxyFrag } from './shaders.js';
 
 const DOTS_URL = '/assets/dots.bin';
+const PROXY_URL = '/assets/proxy.bin';
+const NECK = new THREE.Vector3(-0.248, 0.028, 0.222);
+const BODY_PIVOT = new THREE.Vector3(0, -0.914, -0.161);
 const RING_DOTS = 96;
 const RING_R = 92;
 const TAN15 = Math.tan(Math.PI / 12);
@@ -44,40 +47,39 @@ function setProgress(p) {
   }
 }
 
-/* ---------- Download with true progress ---------- */
-async function download(url) {
-  const res = await fetch(url, { mode: 'cors' });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const len = Number(res.headers.get('Content-Length')) || 0;
-  if (!res.body || !res.body.getReader) {
-    const buf = await res.arrayBuffer();
-    setProgress(0.99);
-    return buf;
-  }
-  const reader = res.body.getReader();
-  const chunks = [];
+/* ---------- Download with true progress (both files together) ---------- */
+const FALLBACK_BYTES = 924004 + 286556;
+async function downloadAll(urls) {
+  const res = await Promise.all(urls.map(u => fetch(u)));
+  for (const r of res) if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + r.url);
+  const lens = res.map(r => Number(r.headers.get('Content-Length')) || 0);
+  const total = lens.every(Boolean) ? lens.reduce((x, y) => x + y, 0) : 0;
   let received = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.length;
-    const p = len ? received / len : Math.min(0.95, received / 924004);
-    setProgress(Math.min(0.99, p));
-  }
-  const out = new Uint8Array(received);
-  let off = 0;
-  for (const c of chunks) { out.set(c, off); off += c.length; }
-  return out.buffer;
+  const report = () => setProgress(Math.min(0.99, total ? received / total : Math.min(0.95, received / FALLBACK_BYTES)));
+  return Promise.all(res.map(async r => {
+    if (!r.body || !r.body.getReader) {
+      const buf = await r.arrayBuffer(); received += buf.byteLength; report(); return buf;
+    }
+    const reader = r.body.getReader();
+    const chunks = []; let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length; received += value.length; report();
+    }
+    const out = new Uint8Array(got); let off = 0;
+    for (const c of chunks) { out.set(c, off); off += c.length; }
+    return out.buffer;
+  }));
 }
 
 /* ---------- Scene ---------- */
 const hexV = h => new THREE.Vector3(((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255);
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-let renderer, scene, camera, bust, light, dust, bustU, lightU, dustU, glintMin = 0, glintMax = 0;
+let renderer, scene, camera, bust, light, dust, bustU, lightU, dustU, proxyU, glintMin = 0, glintMax = 0;
 
-function initScene(d) {
+function initScene(d, px) {
   renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.setPixelRatio(dpr);
@@ -103,13 +105,28 @@ function initScene(d) {
     uGlint: { value: -9 }, uShine: { value: 99 }, uHead: { value: new THREE.Vector2() },
     uLight: { value: new THREE.Vector3(-1.4, 1.2, 1.6) },
     uRingCenter: { value: TARGET.clone() }, uRingRadius: { value: 1 },
-    uNeck: { value: new THREE.Vector3(-0.334, 0.011, 0.3) },
+    uNeck: { value: NECK }, uBodyPivot: { value: BODY_PIVOT },
     uInk: { value: hexV(0xc9d4b8) }, uBlue: { value: hexV(0x7fa8a3) }, uCream: { value: hexV(0xf0e5c8) },
   };
-  bust = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: bustU, vertexShader: bustVert, fragmentShader: bustFrag, ...common }));
+  // Dots are depth-tested against the hidden body below, so his near side hides the dots behind it.
+  bust = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: bustU, vertexShader: bustVert, fragmentShader: bustFrag, ...common, depthTest: true }));
   bust.frustumCulled = false;
   scene.add(bust);
   glintMin = d.minX - 0.15; glintMax = d.maxX + 0.15;
+
+  // Hidden body: writes depth only, drawn first, turns with him, grows in as the dots land
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.BufferAttribute(px.pos, 3));
+  pg.setAttribute('aHeadW', new THREE.BufferAttribute(px.head, 1));
+  pg.setIndex(new THREE.BufferAttribute(px.index, 1));
+  proxyU = { uHead: bustU.uHead, uNeck: bustU.uNeck, uBodyPivot: bustU.uBodyPivot, uOn: { value: reduced ? 1 : 0 } };
+  const proxy = new THREE.Mesh(pg, new THREE.ShaderMaterial({
+    uniforms: proxyU, vertexShader: proxyVert, fragmentShader: proxyFrag,
+    colorWrite: false, depthWrite: true, depthTest: true, side: THREE.DoubleSide,
+  }));
+  proxy.frustumCulled = false;
+  proxy.renderOrder = -1;
+  scene.add(proxy);
 
   // Light
   const lg = new THREE.BufferGeometry();
@@ -133,7 +150,7 @@ function initScene(d) {
   dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
   dg.setAttribute('aRand', new THREE.BufferAttribute(dr, 1));
   dustU = { uTime: { value: 0 }, uDpr: { value: dpr }, uOn: { value: reduced ? 1 : 0 }, uInk: { value: hexV(0xc9d4b8) } };
-  dust = new THREE.Points(dg, new THREE.ShaderMaterial({ uniforms: dustU, vertexShader: dustVert, fragmentShader: dustFrag, ...common }));
+  dust = new THREE.Points(dg, new THREE.ShaderMaterial({ uniforms: dustU, vertexShader: dustVert, fragmentShader: dustFrag, ...common, depthTest: true }));
   dust.frustumCulled = false;
   scene.add(dust);
 
@@ -187,6 +204,7 @@ function frame(now) {
   const assemble = reduced ? 1 : Math.min(1, t / 2.6);
   bustU.uAssemble.value = assemble;
   bustU.uTime.value = reduced ? 0 : t;
+  if (!reduced) { const k = Math.min(1, Math.max(0, (assemble - 0.85) / 0.15)); proxyU.uOn.value = k * k * (3 - 2 * k); }
   dustU.uTime.value = reduced ? 0 : t;
 
   if (!ready && assemble > 0.55) { ready = true; page.dataset.phase = 'ready'; }
@@ -243,11 +261,12 @@ function frame(now) {
 (async () => {
   try {
     setProgress(0);
-    const buf = await download(DOTS_URL);
-    const dots = parseDots(buf);
+    const [dotsBuf, proxyBuf] = await downloadAll([DOTS_URL, PROXY_URL]);
+    const dots = parseDots(dotsBuf);
+    const proxy = parseProxy(proxyBuf);
     setProgress(1);
     if (!reduced) await new Promise(r => setTimeout(r, 380));
-    initScene(dots);
+    initScene(dots, proxy);
     t0 = last = performance.now();
     requestAnimationFrame(frame);
   } catch (err) {

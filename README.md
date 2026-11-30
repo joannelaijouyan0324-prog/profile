@@ -1,25 +1,26 @@
 # Yuzo, in 66,000 dots
 
-A full-screen WebGL (three.js 0.170) portrait of Yuzo the cat, drawn from 66,000 soft glowing dots. The dots gather from a loading ring, a cursor light brightens whatever it's near, his head turns gently toward it, and dust drifts through the room.
+A full-screen WebGL (three.js 0.170) portrait of Yuzo the cat, sculpted in 3D and drawn from 66,000 soft glowing dots. The dots gather from a loading ring, a cursor light brightens whatever it's near, his body turns a little and his head turns further toward it, and dust drifts through the room.
 
 ## Files
 
 - `index.html`: markup, import map, font preconnects
 - `styles.css`: layout, loader ring, type, grain overlay, mobile and reduced-motion rules
 - `src/main.js`: loader with real download progress, scene, camera, timeline, pointer
-- `src/dots.js`: reads `assets/dots.bin`
+- `src/dots.js`: reads `assets/dots.bin` and `assets/proxy.bin`
 - `src/shaders.js`: GLSL for Yuzo, the cursor light and the dust
-- `assets/dots.bin`: the 66,000 dots (position, normal, fur relief, edge thinness, photo tone, head weight, part)
-- `tools/build_dots.py`: makes `assets/dots.bin` from a photo (outline traced by hand for the sitting photo and refined with GrabCut, puffy body with a rounded head, dots placed like a stipple)
+- `assets/dots.bin`: the 66,000 dots (position, normal, fur relief, loose fur, photo tone, head weight, part)
+- `assets/proxy.bin`: a coarse copy of his body drawn invisibly, so his near side hides the dots behind it
+- `tools/build_dots.py`: sculpts him from rounded shapes matched to the sitting photo, paints the photo's light and dark onto the side facing the camera, and writes both asset files
 
 ## Rebuild the dots from the photo
 
 ```
-pip install numpy opencv-python scipy
+pip install numpy opencv-python scipy scikit-image
 python3 tools/build_dots.py path/to/yuzo.png assets/dots.bin
 ```
 
-The outline polygon in the script is traced for the original photo; a different photo needs a new outline.
+The shapes in the script are matched to the sitting, front-facing photo; a different photo needs them re-fitted.
 
 ## Run locally
 
