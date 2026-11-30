@@ -62,33 +62,39 @@ add('body', 1500);
 add('chest', 380);
 add('head', 520);
 add('cheeks', 180);
-for (const side of [-1, 1]) for (let i = 0; i < 70; i++) {
+for (const side of [-1, 1]) for (let i = 0; i < 110; i++) {
   let a = rnd(), b = rnd(); if (a + b > 1) { a = 1 - a; b = 1 - b; }
   dots.push({ kind: 'ear', side, a, b, j: rnd(), s: 0.7 + rnd() * 0.5 });
 }
 
+// Cheek tufts: little spikes of fur at the sides of his face
+for (const side of [-1, 1]) for (let k = 0; k < 3; k++) for (let i = 0; i < 9; i++) {
+  dots.push({ kind: 'tuft', side, k, a: rnd(), b: rnd() * 2 - 1, j: rnd(), s: 0.6 + rnd() * 0.4 });
+}
+// Leaf sprig beside his left ear (the ear on your right when he faces you): a stem and five leaves
+for (let i = 0; i < 40; i++) dots.push({ kind: 'stem', a: rnd(), b: rnd() * 2 - 1, j: rnd(), s: 0.55 + rnd() * 0.3 });
+for (let k = 0; k < 5; k++) for (let i = 0; i < 26; i++) dots.push({ kind: 'leaf', k, d: disk(), j: rnd(), s: 0.6 + rnd() * 0.4 });
+// Visor: a bar wrapped round the front of his face, a faint lens, and short arms
+for (let i = 0; i < 170; i++) dots.push({ kind: 'visor', a: rnd(), b: rnd() * 2 - 1, j: rnd(), s: 0.6 + rnd() * 0.35 });
+for (let i = 0; i < 120; i++) dots.push({ kind: 'lens', a: rnd(), b: rnd(), j: rnd(), s: 0.55 + rnd() * 0.3 });
+for (const side of [-1, 1]) for (let i = 0; i < 24; i++) dots.push({ kind: 'arm', side, a: rnd(), j: rnd(), s: 0.55 + rnd() * 0.3 });
+
 // A soft round dot, drawn once and stamped many times
 const SPR = 32;
-const sprite = document.createElement('canvas');
-sprite.width = sprite.height = SPR;
-{
-  const g = sprite.getContext('2d');
-  const grd = g.createRadialGradient(SPR / 2, SPR / 2, 0, SPR / 2, SPR / 2, SPR / 2);
-  grd.addColorStop(0, 'rgba(246,242,228,1)');
-  grd.addColorStop(0.35, 'rgba(240,236,220,0.85)');
-  grd.addColorStop(1, 'rgba(240,236,220,0)');
-  g.fillStyle = grd; g.fillRect(0, 0, SPR, SPR);
+function makeSprite(r, g, b) {
+  const c = document.createElement('canvas');
+  c.width = c.height = SPR;
+  const x = c.getContext('2d');
+  const grd = x.createRadialGradient(SPR / 2, SPR / 2, 0, SPR / 2, SPR / 2, SPR / 2);
+  grd.addColorStop(0, `rgba(${r},${g},${b},1)`);
+  grd.addColorStop(0.35, `rgba(${r},${g},${b},0.8)`);
+  grd.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  x.fillStyle = grd; x.fillRect(0, 0, SPR, SPR);
+  return c;
 }
-const spriteGrey = document.createElement('canvas');
-spriteGrey.width = spriteGrey.height = SPR;
-{
-  const g = spriteGrey.getContext('2d');
-  const grd = g.createRadialGradient(SPR / 2, SPR / 2, 0, SPR / 2, SPR / 2, SPR / 2);
-  grd.addColorStop(0, 'rgba(150,150,146,1)');
-  grd.addColorStop(0.4, 'rgba(120,120,116,0.8)');
-  grd.addColorStop(1, 'rgba(110,110,106,0)');
-  g.fillStyle = grd; g.fillRect(0, 0, SPR, SPR);
-}
+const spriteInk = makeSprite(0xc9, 0xd4, 0xb8);    // --color-dots, the portrait's ink
+const spriteSage = makeSprite(0x7f, 0xa8, 0xa3);   // --color-tech, visor lens and glint
+const spriteCream = makeSprite(0xf0, 0xe5, 0xc8);  // --color-paper, where the glint passes
 
 // Where one dot sits this frame, and how bright it is
 function place(dot, pose, out) {
@@ -126,6 +132,44 @@ function place(dot, pose, out) {
       x = p.x + Math.sin(g) * 13 * amp + dot.d[0] * 10;
       y = p.y * (1 + lift * 0.08) + dot.d[1] * 7.5;
       br = 0.78 + lift * 0.2; break;
+    }
+    case 'tuft': {
+      // three small spikes per side, pointing outward from the cheeks
+      const ang = (-0.5 + dot.k * 0.5) * 0.55, base = [74 + dot.k * 6, 30 * dot.side];
+      const len = 10 + dot.k % 2 * 4;
+      x = base[0] + Math.sin(ang) * len * dot.a + dot.b * 1.5 * (1 - dot.a);
+      y = base[1] + dot.side * Math.cos(ang) * len * dot.a;
+      br = 0.75 + dot.a * 0.35; break;
+    }
+    case 'stem': {
+      // from the ear, out and back
+      x = 84 - dot.a * 34; y = -40 - dot.a * 30 + dot.b * 1.2;
+      br = 0.8; break;
+    }
+    case 'leaf': {
+      const along = (dot.k + 1) / 6;
+      const sx = 84 - along * 34, sy = -40 - along * 30;
+      const side = dot.k % 2 ? 1 : -1;
+      x = sx + 4 * side + dot.d[0] * 6; y = sy - 3 + side * 5 + dot.d[1] * 3.5;
+      br = 0.9; break;
+    }
+    case 'visor': {
+      // bar on the front of his head: an arc from one cheek to the other
+      const ang = (dot.a - 0.5) * 2.3;
+      const rad = 29 + dot.b * 1.6;
+      x = 80 + Math.cos(ang) * rad; y = Math.sin(ang) * rad;
+      br = 1.05; break;
+    }
+    case 'lens': {
+      const ang = (dot.a - 0.5) * 2.1;
+      const rad = 24 + dot.b * 4.5;
+      x = 80 + Math.cos(ang) * rad; y = Math.sin(ang) * rad;
+      br = 0.6; break;
+    }
+    case 'arm': {
+      const end = 1.15 * 1.0;
+      x = 80 + Math.cos(end) * 29 - dot.a * 20; y = dot.side * (Math.sin(end) * 29 + dot.a * 3);
+      br = 0.85; break;
     }
     case 'tail': {
       const a = dot.a;
@@ -266,12 +310,24 @@ function frame(now) {
   ctx.beginPath(); ctx.ellipse(10, 0, 120, 92, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 
+  // Glint: every 4.2 s a sage light runs across the visor, then the leaves (as in the portrait)
+  const gp = reduced ? -1 : ((t + 0.6) % 4.2) / 0.9;
+  const glintY = gp >= 0 && gp <= 1 ? 40 - gp * 120 : 999;   // sweeps from his right cheek to the leaf tip
+
+  ctx.globalCompositeOperation = 'lighter';
   for (const dot of dots) {
     place(dot, pose, tmp);
     const r = 2.0 * dot.s;
-    ctx.globalAlpha = Math.max(0, Math.min(1, tmp.br * (0.55 + dot.j * 0.45)));
-    ctx.drawImage(dot.kind === 'tail' ? spriteGrey : sprite, tmp.x - r, tmp.y - r, r * 2, r * 2);
+    const special = dot.kind === 'visor' || dot.kind === 'lens' || dot.kind === 'arm' || dot.kind === 'leaf' || dot.kind === 'stem';
+    const glint = special ? Math.max(0, 1 - Math.abs(tmp.y - glintY) / 14) : 0;
+    let alpha = tmp.br * (0.3 + dot.j * 0.32) * (dot.kind === 'tail' ? 0.9 : 1) * (dot.kind === 'ear' ? 1.6 : 1);
+    let spr = spriteInk;
+    if (dot.kind === 'lens') spr = spriteSage;
+    if (glint > 0.05) { spr = glint > 0.6 ? spriteCream : spriteSage; alpha += glint * 0.8; }
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.drawImage(spr, tmp.x - r, tmp.y - r, r * 2, r * 2);
   }
+  ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
 }
 requestAnimationFrame(frame);
