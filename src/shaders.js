@@ -13,9 +13,10 @@ mat3 rotX(float a){ float c = cos(a), s = sin(a); return mat3(1.,0.,0., 0.,c,s, 
 
 void main(){
   // 1. Head turn
-  float head = smoothstep(-1.3, -0.6, position.y);
+  // Head turns fully above the neck; his body follows at 25%
+  float head = smoothstep(0.15, 0.55, position.y);
   mat3 R = rotY(uHead.x * (0.25 + 0.75 * head)) * rotX(uHead.y * head);
-  vec3 pivot = vec3(0., -1., 0.);
+  vec3 pivot = vec3(0., 0.35, -0.1);
   vec3 home = R * (position - pivot) + pivot;
   vec3 nrm = normalize(R * normal);
 

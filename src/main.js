@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildDots, TOTAL } from './dots.js';
 import { bustVert, bustFrag, lightVert, lightFrag, dustVert, dustFrag } from './shaders.js';
 
-const GLB_URL = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261115_071021_742152ba-5554-4270-9dc5-286bcff36a1a.glb';
+const GLB_URL = '/assets/yuzo.glb';
 const RING_DOTS = 96;
 const RING_R = 92;
 const TAN15 = Math.tan(Math.PI / 12);
@@ -63,7 +63,7 @@ async function download(url) {
     if (done) break;
     chunks.push(value);
     received += value.length;
-    const p = len ? received / len : Math.min(0.95, received / 1.5e6);
+    const p = len ? received / len : Math.min(0.95, received / 1.93e6);
     setProgress(Math.min(0.99, p));
   }
   const out = new Uint8Array(received);

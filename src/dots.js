@@ -11,7 +11,8 @@ function shuffle(arr) {
   }
   return arr;
 }
-const isLeaf = (x, y, z) => x > 0.13 && y > 0.6 && ((x - 0.02) ** 2 + (z + 0.06) ** 2) > 0.035;
+// Yuzo's leaf sprig sits beside his right-hand ear (as you face him), a little behind it
+const isLeaf = (x, y, z) => x > 0.305 && y > 0.5;
 
 /* ---------- Build the 66,000 dots ---------- */
 export function buildDots(gltf) {
@@ -72,13 +73,14 @@ export function buildDots(gltf) {
     return best;
   };
 
-  const W = 0.215, CLR = 0.028;
-  const topY = x => 0.378 - 0.022 * (x / W) ** 2;
-  const lowY = x => 0.282 + 0.032 * Math.exp(-((x / 0.034) ** 2)) + 0.026 * (x / W) ** 4;
+  // Fitted to Yuzo's face: across where his eyes would be, just above the muzzle
+  const W = 0.235, CLR = 0.028;
+  const topY = x => 0.367 - 0.022 * (x / W) ** 2;
+  const lowY = x => 0.271 + 0.032 * Math.exp(-((x / 0.04) ** 2)) + 0.026 * (x / W) ** 4;
 
   let front = -Infinity;
   for (let x = -0.06; x <= 0.0601; x += 0.01)
-    for (let y = 0.30; y <= 0.3601; y += 0.01) front = Math.max(front, faceH(x, y));
+    for (let y = 0.28; y <= 0.3401; y += 0.01) front = Math.max(front, faceH(x, y));
   front += CLR;
 
   let wrap = Infinity;
@@ -241,7 +243,7 @@ export function buildDots(gltf) {
   let minX = Infinity, maxX = -Infinity;
   for (let d = 0; d < TOTAL; d++) {
     wp[d * 3] = mp[d * 3] * 2.8;
-    wp[d * 3 + 1] = mp[d * 3 + 1] * 2.8 - 0.68;
+    wp[d * 3 + 1] = mp[d * 3 + 1] * 2.8 + 0.2;    // ear tips near the top, paws in view
     wp[d * 3 + 2] = mp[d * 3 + 2] * 2.8;
     rand[d] = Math.random();
     if (part[d] >= 2) { minX = Math.min(minX, wp[d * 3]); maxX = Math.max(maxX, wp[d * 3]); }
